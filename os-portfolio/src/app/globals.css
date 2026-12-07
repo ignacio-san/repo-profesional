@@ -13,6 +13,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  /* Sin salto de contenido cuando un diálogo bloquea el scroll. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -57,30 +59,216 @@ body,
   transition: background-color 0.55s ease, box-shadow 0.55s ease, border-color 0.55s ease;
 }
 
-.bento-card {
+/* ------------------------------------------------------------------ */
+/* Campos de formulario                                                */
+/* ------------------------------------------------------------------ */
+
+.field {
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.field:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.field:focus-visible {
+  outline: none;
+  border-color: #2997ff;
+  background-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 4px rgba(41, 151, 255, 0.18);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tarjetas con luz que sigue al cursor                                */
+/* ------------------------------------------------------------------ */
+
+.spot-card {
+  --mx: 50%;
+  --my: 0%;
   position: relative;
   isolation: isolate;
 }
 
-.bento-card::after {
+.spot-card::before,
+.spot-card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+/* Resplandor interior. */
+.spot-card::before {
+  z-index: -1;
+  background: radial-gradient(440px circle at var(--mx) var(--my), rgba(120, 160, 255, 0.11), transparent 62%);
+}
+
+/* Filo de luz en el borde. */
+.spot-card::after {
   padding: 1px;
-  background: linear-gradient(130deg, transparent 20%, rgba(255, 255, 255, 0.55), transparent 80%);
+  background: radial-gradient(280px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.6), transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 280ms ease;
-  pointer-events: none;
 }
 
-.bento-card:hover::after,
-.bento-card:focus-within::after {
+.spot-card:focus-within::before,
+.spot-card:focus-within::after {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot-card:hover::before,
+  .spot-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Teléfono: todas las medidas salen del ancho (--pw)                  */
+/* ------------------------------------------------------------------ */
+
+.phone-frame {
+  width: var(--pw);
+  padding: calc(var(--pw) * 0.036);
+  border-radius: calc(var(--pw) * 0.165);
+  background: #1c1c1e;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 0 calc(var(--pw) * 0.014) rgba(255, 255, 255, 0.04);
+}
+
+.phone-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 470 / 1024;
+  border-radius: calc(var(--pw) * 0.13);
+  background: #000;
+}
+
+.phone-island {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pw) * 0.032);
+  z-index: 1;
+  width: calc(var(--pw) * 0.3);
+  height: calc(var(--pw) * 0.078);
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Portada: la coreografía corre en CSS para no esperar a JavaScript   */
+/* ------------------------------------------------------------------ */
+
+.hero-in {
+  animation: hero-in 1.1s cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Teléfono central: sube sin desenfoque, que en una imagen grande pesa. */
+.hero-rise {
+  animation: hero-rise 1.3s cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Teléfonos laterales: salen de atrás del central y se abren en abanico. */
+.fan-side {
+  transform: translate3d(var(--fx), var(--fy), 0) rotate(var(--fr)) scale(var(--fs));
+  animation: fan-out 1.4s cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes fan-out {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4%, 0) rotate(0deg) scale(0.82);
+  }
+}
+
+.glow-breathe {
+  animation: glow-breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes glow-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Punto de disponibilidad: un halo que se abre y se apaga. */
+.status-ping {
+  animation: status-ping 2.6s cubic-bezier(0.19, 1, 0.22, 1) infinite;
+}
+
+@keyframes status-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+/* Al imprimir o guardar como PDF no hay scroll que dispare las entradas: todo se muestra completo. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  [data-draw] {
+    stroke-dasharray: none !important;
+  }
+
+  [data-rule] {
+    background-size: 100% 1px !important;
+  }
+
+  [data-toggle] {
+    background-color: #2fb37f !important;
+  }
+
+  [data-knob] {
+    transform: translateX(16px) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -94,5 +282,14 @@ body,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Sin coreografía de entrada: el contenido aparece ya en su sitio. */
+  .hero-in,
+  .hero-rise,
+  .fan-side,
+  .glow-breathe,
+  .status-ping {
+    animation: none !important;
   }
 }
