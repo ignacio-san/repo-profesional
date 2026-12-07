@@ -52,19 +52,23 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Sin JavaScript no hay animaciones de entrada: el contenido se muestra completo. */
+/**
+ * Sin JavaScript no hay animaciones de entrada: el contenido se muestra completo.
+ *
+ * El bloque va dentro de <body>, no de <head>: Netlify inserta un comentario propio
+ * en el <head> de cada página y, con un <noscript> ahí, React no logra hidratar el
+ * documento (error 418) y vuelve a pintarlo completo en el navegador.
+ */
 const noScriptStyles =
   "[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}[data-draw]{stroke-dasharray:none!important}[data-rule]{background-size:100% 1px!important}[data-toggle]{background-color:#2fb37f!important}[data-knob]{transform:translateX(16px)!important}";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <head>
+      <body>
         <noscript>
           <style>{noScriptStyles}</style>
         </noscript>
-      </head>
-      <body>
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
